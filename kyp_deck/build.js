@@ -17,7 +17,7 @@ const sum = a => a.reduce((s, x) => s + x[1], 0);
 const THEME = { name: "Blue and Yellow Night", headFontFace: "Calibri", bodyFontFace: "Calibri",
   colors: { dk1: "F4F7FF", lt1: "050A1C", dk2: "A9BBDD", lt2: "0E1B3D", accent1: "2B7BFF", accent2: "FFC72E", accent3: "7FB6FF", accent4: "1B3F8F", accent5: "FFE08A", accent6: "3A5C9E", hlink: "7FB6FF", folHlink: "FFE08A" } };
 const X = THEME.colors, p = new pptxgen(), C = p.SchemeColor;
-p.layout = "LAYOUT_WIDE"; p.title = "Know Your Position: Kalaburagi Region, 27 December 2026"; p.author = "Kalaburagi Regional Office";
+p.layout = "LAYOUT_WIDE"; p.title = "Know Your Position: Kalaburgi Region, 27 December 2026"; p.author = "Kalaburgi Regional Office";
 p.theme = { headFontFace: THEME.headFontFace, bodyFontFace: THEME.bodyFontFace };
 const ph = (name, type, x, y, w, h, o) => ({ placeholder: { options: { name, type, x, y, w, h, margin: 0, ...o }, text: "" } });
 p.defineSlideMaster({ title: "Cover", background: { color: C.background1 }, objects: [
@@ -25,7 +25,7 @@ p.defineSlideMaster({ title: "Cover", background: { color: C.background1 }, obje
   ph("body", "body", 0.8, 4.15, 5.9, 1.2, { fontSize: 22, color: C.text2, align: "left", valign: "top" })] });
 p.defineSlideMaster({ title: "Headline", background: { color: C.background1 },
   objects: [ph("title", "title", 0.6, 0.4, 12.1, 0.95, { fontSize: 34, bold: true, color: C.text1, align: "left", valign: "middle" }),
-    { text: { text: "Kalaburagi Region  |  Position as on 27 December 2026", options: { x: 0.6, y: 7.0, w: 8, h: 0.3, margin: 0, fontSize: 11, color: C.text2 } } }],
+    { text: { text: "Kalaburgi Region  |  Position as on 27 December 2026", options: { x: 0.6, y: 7.0, w: 8, h: 0.3, margin: 0, fontSize: 11, color: C.text2 } } }],
   slideNumber: { x: 12.1, y: 7.0, w: 0.6, h: 0.3, margin: 0, fontSize: 11, color: C.text2, align: "right" } });
 
 const an = (t, eff, d, name) => `@${t}|${eff}|${d}|${name}`;
@@ -66,8 +66,8 @@ const legend = (s, items, x, y, t) => items.forEach(([l, c, w], i) => { const xx
   s.addShape(p.ShapeType.ellipse, { x: xx, y: y + 0.07, w: 0.17, h: 0.17, fill: { color: c }, objectName: an(t, "fade", 800, "Key " + l) }); text(s, l, xx + 0.27, y, w - 0.3, 0.32, { fontSize: 14, color: C.text2, valign: "middle" }, an(t, "fade", 800, "Key text " + l)); });
 
 /* 1 */ { p.addSection({ title: "Region" });
-  const s = slide("Cover", "Region", "Know Your Position", "Position as on 27 December 2026, four days before the December close. Source: Resources Section KYP sheet, Kalaburagi Regional Office. Regional balances come from the Hubballi Circle dashboard for the same date.");
-  s.addText("Kalaburagi Region: where 49 branches stand against the December 2026 target, as on 27 December 2026", { placeholder: "body" });
+  const s = slide("Cover", "Region", "Know Your Position", "Position as on 27 December 2026, four days before the December close. Source: Resources Section KYP sheet, Kalaburgi Regional Office. Regional balances come from the Hubballi Circle dashboard for the same date.");
+  s.addText("Kalaburgi Region: where 49 branches stand against the December 2026 target, as on 27 December 2026", { placeholder: "body" });
   s.addImage({ path: "canara_logo.png", x: 0.8, y: 0.5, w: 1.682, h: 1.35, objectName: an(400, "glide", 2200, "Canara Bank logo"), altText: "Canara Bank logo" });
   text(s, "Canara Bank", 2.782, 0.52, 4.2, 0.68, { fontSize: 38, bold: true, valign: "middle" }, an(1000, "glide", 2200, "Bank name"));
   text(s, "Kalaburgi RO", 2.782, 1.17, 4.2, 0.62, { fontSize: 32, bold: true, color: C.accent2, valign: "middle" }, an(1600, "glide", 2200, "Office name")); }
@@ -129,7 +129,7 @@ const legend = (s, items, x, y, t) => items.forEach(([l, c, w], i) => { const xx
     text(s, `₹${cr(sum(F))} cr fall across ${F.length} branches`, x + 0.3, 5.75, 5.3, 0.45, { fontSize: 18, bold: true, color: i ? C.accent3 : c }, an(t + 2200, "fade", 1000, l + " total")); }); }
 
 /* 8 */ { const G = gaps("BUS"), T = G.slice(0, 8), R = falls("BUS");
-  const s = slide("Headline", "Branches", claim(G[0][1] > 2 * G[1][1] && R.length === 2, `${G[0][0].replace("Klb.", "Kalaburagi")} has the widest gap to its business target`), "These branches are above March but short of the December target. Two branches are below March: Kalaburagi SBZ and Malkhed. The sheet shows their fall since March, not their gap to target, so they are listed separately.");
+  const s = slide("Headline", "Branches", claim(G[0][1] > 2 * G[1][1] && R.length === 2, `${G[0][0].replace("Klb.", "Kalaburgi")} has the widest gap to its business target`), "These branches are above March but short of the December target. Two branches are below March: Kalaburgi SBZ and Malkhed. The sheet shows their fall since March, not their gap to target, so they are listed separately.");
   text(s, "Business still needed to reach the Dec-26 target, ₹ lakh", 0.7, 1.5, 7, 0.35, { fontSize: 14, color: C.text2 }, an(300, "fade", 800, "Unit"));
   cyl(s, [{ name: "Gap to target, ₹ lakh", labels: T.map(q => q[0]), values: T.map(q => q[1]) }], 0.5, 1.9, 8.5, 4.9, an(500, "chartcat", 900, "Business gap chart"), "Cylinders: eight largest gaps to the December business target, in lakh", { chartColors: T.map((_, i) => i < 1 ? X.accent2 : X.accent1), catAxisLabelFontSize: 12 });
   card(s, 9.2, 1.65, 3.5, 2.35, an(3500, "fade", 1100, "Status card")); text(s, `${ACH.BUS} of ${N}`, 9.45, 1.9, 3, 0.75, { fontSize: 38, bold: true, color: C.accent3 }, an(3700, "zoom", 1000, "Achieved count")); text(s, "branches have achieved the business target", 9.45, 2.75, 3, 0.8, { fontSize: 16 }, an(3800, "fade", 900, "Achieved label"));
