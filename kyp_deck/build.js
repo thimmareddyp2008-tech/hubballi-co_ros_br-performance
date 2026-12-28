@@ -68,8 +68,8 @@ const legend = (s, items, x, y, t) => items.forEach(([l, c, w], i) => { const xx
 /* 1 */ { p.addSection({ title: "Region" });
   const s = slide("Cover", "Region", "Know Your Position", "Position as on 27 December 2026, four days before the December close. Source: Resources Section KYP sheet, Kalaburagi Regional Office. Regional balances come from the Hubballi Circle dashboard for the same date.");
   s.addText("Kalaburagi Region: where 49 branches stand against the December 2026 target, as on 27 December 2026", { placeholder: "body" });
-  s.addImage({ path: "canara_logo.png", x: 0.8, y: 0.55, w: 5.4, h: 5.4 * 178 / 1772, objectName: an(400, "glide", 2200, "Canara Bank logo"), altText: "Canara Bank logo" });
-  text(s, "Kalaburgi RO", 0.8, 1.25, 5.4, 0.6, { fontSize: 32, bold: true, color: C.accent2, valign: "middle" }, an(1300, "glide", 2200, "Office name")); }
+  s.addImage({ path: "canara_logo.png", x: 0.8, y: 0.5, w: 1.682, h: 1.35, objectName: an(400, "glide", 2200, "Canara Bank logo"), altText: "Canara Bank logo" });
+  text(s, "Kalaburgi RO", 2.782, 0.8, 4.2, 0.75, { fontSize: 36, bold: true, color: C.accent2, valign: "middle" }, an(1300, "glide", 2200, "Office name")); }
 
 /* 2 */ { const s = slide("Headline", "Region", claim(RO.BUS === "ACH" && RO.CASA < 0, "Business target is met, but CASA is below March"), "Business and deposits have reached the December target. Advances are 0.59 crore short. CASA is the problem: it is below its own March level.");
   [["Business", "Business", RO.BUS], ["Deposits", "Deposits", RO.DEP], ["Advances", "Advances", RO.ADV], ["CASA", "CASA", RO.CASA]].forEach(([l, m, k], i) => {
