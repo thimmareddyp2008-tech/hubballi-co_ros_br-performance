@@ -19,3 +19,13 @@ The workbooks and the figures extracted from them are not in this repository (se
 2. Run `python3 cmp.py` and check the totals.
 3. Copy the `new/` files to the top folder. Change the dates in `gen.py`, `page.js` and `doc_branch_values.json`, and `DAYS_LEFT` in `page.js`.
 4. Run `python3 gen.py`, then the browser test.
+
+## KYP presentation (`kyp_deck/`)
+
+Builds the animated Kalaburagi "Know Your Position" PowerPoint. It needs the KYP PDF and `offices.json` for the same date, plus `pdftotext`, `pptxgenjs`, `lxml`, and `PPTX_SKILL` pointing at the folder that holds `scripts/apply_theme.js`.
+
+1. `python3 parse.py KYP.pdf` writes `kyp.json` and checks it against the sheet's own branch counts.
+2. `node build.js` writes `raw.pptx`. It stops if a headline is no longer true for the new figures. Dates in the text are typed in, so change them by hand.
+3. `python3 animate.py raw.pptx deck.pptx` adds the ring movement and the entrances. `GLIDE` sets how long the rings take, in milliseconds.
+
+`rings.py` redraws the ring images.
