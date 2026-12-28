@@ -45,7 +45,11 @@ def build(z, name, xml, k):
         body = show(i, tgt)
         if kind == 'wheel': fx.append(effect(i, 'entr', 21, 1, delay, body + filt(i, tgt, 'wheel(1)', dur)))
         elif kind == 'zoom': fx.append(effect(i, 'entr', 53, 16, delay, body + grow(i, tgt, 'ppt_w', dur) + grow(i, tgt, 'ppt_h', dur) + filt(i, tgt, 'fade', dur)))
+        elif kind == 'glide':                  # drift in from the left, slowing to a stop, while fading up
+            fx.append(effect(i, 'entr', 2, 8, delay, body + f'<p:anim calcmode="lin" valueType="num"><p:cBhvr additive="base"><p:cTn id="{i()}" dur="{dur}" decel="100000" fill="hold"/>{tgt}<p:attrNameLst><p:attrName>ppt_x</p:attrName></p:attrNameLst></p:cBhvr>'
+                '<p:tavLst><p:tav tm="0"><p:val><p:strVal val="#ppt_x-0.08"/></p:val></p:tav><p:tav tm="100000"><p:val><p:strVal val="#ppt_x"/></p:val></p:tav></p:tavLst></p:anim>' + filt(i, tgt, 'fade', dur)))
         else: fx.append(effect(i, 'entr', 10, 0, delay, body + filt(i, tgt, 'fade', dur)))
+        if el.getparent().tag == f'{{{P}}}nvPicPr': continue   # pictures have no build entry
         bld.append(f'<p:bldGraphic spid="{sid}" grpId="0"><p:bldAsOne/></p:bldGraphic>' if chart is not None else f'<p:bldP spid="{sid}" grpId="0" animBg="1"/>' if el.getparent().find(f'{{{P}}}cNvSpPr').get('txBox') != '1' else f'<p:bldP spid="{sid}" grpId="0"/>')
     a, b, c = i(), i(), i()
     timing = (f'<p:timing xmlns:p="{P}" xmlns:a="{A}"><p:tnLst><p:par><p:cTn id="1" dur="indefinite" restart="never" nodeType="tmRoot"><p:childTnLst><p:seq concurrent="1" nextAc="seek"><p:cTn id="2" dur="indefinite" nodeType="mainSeq"><p:childTnLst>'
