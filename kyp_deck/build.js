@@ -35,6 +35,7 @@ const POS = [
   { blue: [12.6, 7.4, -40], yellow: [8.6, 8.2, 30], thin: [13.6, 1.0, 0] },      // before slide 1
   { blue: [10.6, 3.4, 20], yellow: [9.0, 5.2, -30], thin: [12.0, 6.3, 60] },
   { blue: [12.2, 1.4, 75], yellow: [10.4, 6.9, -80], thin: [1.0, 6.9, 110] },
+  { blue: [13.0, 4.0, 102], yellow: [11.8, 7.6, -105], thin: [2.6, 7.2, 135] },
   { blue: [11.6, 6.6, 130], yellow: [12.6, 2.2, -130], thin: [5.0, 7.0, 160] },
   { blue: [6.7, 6.9, 180], yellow: [12.9, 5.4, -180], thin: [7.2, 1.4, 210] },
   { blue: [2.0, 6.6, 235], yellow: [11.6, 6.8, -230], thin: [12.7, 1.6, 260] },
@@ -81,6 +82,25 @@ const legend = (s, items, x, y, t) => items.forEach(([l, c, w], i) => { const xx
     text(s, l, x + 0.2, 4.45, 2.475, 0.4, { fontSize: 20, bold: true, align: "center" }, an(t + 500, "fade", 1000, l + " label"));
     text(s, "₹" + f0(r.cur) + " cr", x + 0.2, 4.87, 2.475, 0.5, { fontSize: 24, bold: true, align: "center", color: bad ? C.accent2 : C.accent3 }, an(t + 700, "fade", 1000, l + " balance"));
     text(s, k === "ACH" ? `Target achieved\n₹${f2(r.cur - r.target)} cr ahead` : bad ? `₹${f2(-k)} cr below March, ₹${f2(r.target - r.cur)} cr short of target` : `₹${f2(k)} cr short of target`, x + 0.2, 5.55, 2.475, 0.9, { fontSize: 15, align: "center", color: C.text2 }, an(t + 900, "fade", 1000, l + " status")); }); }
+
+/* Districts */ { const G = JSON.parse(fs.readFileSync("districts.json")), V = JSON.parse(fs.readFileSync("../branch_values.json")).rows, inB = new Set(G.bidar);
+  const tot = (bs, m, k) => V.filter(r => r.metric === m && bs.has(r.dp)).reduce((q, r) => q + (r[k] || 0), 0), set = f => new Set(B.filter(f).map(b => b.dp));
+  const D = [["Kalaburgi", set(b => !inB.has(b.dp)), C.accent1, C.accent3, C.text1, [76.86, 17.22]], ["Bidar", set(b => inB.has(b.dp)), C.accent2, C.accent2, C.background1, [77.24, 18.0]]];
+  const all = D.reduce((q, d) => q + tot(d[1], "Business", "cur"), 0); claim(G.bidar.every(d => B.some(b => b.dp === d)) && Math.abs(all - O.Business.cur) < 0.5, "districts add up to the RO");
+  const s = slide("Headline", "Region", "District Wise Business of Kalaburgi RO", `Bidar district (${D[1][1].size} branches): ${B.filter(b => inB.has(b.dp)).map(b => b.name).join(", ")}. Kalaburgi (Gulbarga) district (${D[0][1].size} branches): all the others. The split follows the district column of the Retail Mahotsav campaign dashboard. Branch balances are from the Hubballi Circle dashboard for the same date and add up to the RO total.`);
+  // one scale for both districts, so their sizes and positions are true to each other
+  const all2 = Object.values(G.outlines).flat(2), lon0 = Math.min(...all2.map(q => q[0])), lat1 = Math.max(...all2.map(q => q[1])), lat0 = Math.min(...all2.map(q => q[1])), k = 4.95 / (lat1 - lat0), kx = k * Math.cos(17.6 * Math.PI / 180);
+  const X0 = 0.85, Y0 = 1.65, px = q => X0 + (q[0] - lon0) * kx, py = q => Y0 + (lat1 - q[1]) * k;
+  D.forEach(([n, bs, col, num, ink, at], i) => { const t = 400 + i * 1500, R = G.outlines[n], P = R.flat(), x = Math.min(...P.map(px)), y = Math.min(...P.map(py)), w = Math.max(...P.map(px)) - x, h = Math.max(...P.map(py)) - y;
+    const biz = tot(bs, "Business", "cur"), sh = pct(biz, all), tg = pct(biz, tot(bs, "Business", "target"));
+    s.addShape("custGeom", { x, y, w, h, points: R.flatMap(q => [...q.slice(0, -1).map((z, j) => ({ x: px(z) - x, y: py(z) - y, ...(j ? {} : { moveTo: true }) })), { close: true }]), fill: { color: col }, line: { color: C.background1, width: 2 }, objectName: an(t, "zoom", 1800, n + " district map"), altText: `Map shape of ${n} district` });
+    text(s, n, px(at) - 1.1, py(at) - 0.5, 2.2, 0.42, { fontSize: 20, bold: true, align: "center", valign: "middle", color: ink }, an(t + 1000, "fade", 1000, n + " map name")); text(s, sh.toFixed(1) + "%", px(at) - 1.1, py(at) - 0.1, 2.2, 0.55, { fontSize: 30, bold: true, align: "center", valign: "middle", color: ink }, an(t + 1200, "fade", 1000, n + " map share"));
+    const cy = 1.65 + i * 2.6; card(s, 5.9, cy, 6.8, 2.35, an(t + 600, "fade", 1100, n + " card"));
+    text(s, (i ? n : "Kalaburgi (Gulbarga)") + " district", 6.2, cy + 0.22, 4.2, 0.4, { fontSize: 20, bold: true }, an(t + 800, "fade", 900, n + " heading")); text(s, "₹" + f0(biz) + " cr", 6.2, cy + 0.62, 3.9, 0.65, { fontSize: 36, bold: true, color: num }, an(t + 1000, "glide", 1400, n + " business"));
+    text(s, `Deposits ₹${f0(tot(bs, "Deposits", "cur"))} cr, advances ₹${f0(tot(bs, "Advances", "cur"))} cr`, 6.2, cy + 1.35, 4.2, 0.32, { fontSize: 15 }, an(t + 1300, "fade", 1000, n + " split")); text(s, `${bs.size} branches, ${(Math.floor(tg * 10) / 10).toFixed(1)}% of Dec-26 target`, 6.2, cy + 1.7, 4.2, 0.32, { fontSize: 15, color: C.text2 }, an(t + 1500, "fade", 1000, n + " target"));
+    donut(s, [n, "Rest of RO"], [sh, 100 - sh], 10.5, cy + 0.2, 1.95, [col, C.accent4], an(t + 900, "wheel", 2000, n + " share ring"), `${n} district: ${sh.toFixed(1)}% of RO business`, 80);
+    text(s, sh.toFixed(1) + "%", 10.5, cy + 0.75, 1.95, 0.5, { fontSize: 26, bold: true, align: "center", valign: "middle" }, an(t + 1600, "zoom", 900, n + " share")); text(s, "of RO business", 10.5, cy + 1.22, 1.95, 0.3, { fontSize: 12, align: "center", color: C.text2 }, an(t + 1700, "fade", 900, n + " share label")); });
+  text(s, "Map: © OpenStreetMap contributors", 9.7, 7.0, 2.3, 0.3, { fontSize: 10, color: C.text2, align: "right" }, "Map credit"); }
 
 /* 3 */ { const d = O.Deposits, a = O.Advances, b = O.Business, up = b.cur - b.mar26;
   const s = slide("Headline", "Region", claim(up > 0, `Business has grown ₹${f0(up)} crore since March`), "Deposits and advances have both grown in every period shown. The last pair of cylinders is 27 December 2026.");

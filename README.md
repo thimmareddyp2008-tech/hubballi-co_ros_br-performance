@@ -22,10 +22,10 @@ The workbooks and the figures extracted from them are not in this repository (se
 
 ## KYP presentation (`kyp_deck/`)
 
-Builds the animated Kalaburgi "Know Your Position" PowerPoint. It needs the KYP PDF and `offices.json` for the same date, plus `pdftotext`, `pptxgenjs`, `lxml`, and `PPTX_SKILL` pointing at the folder that holds `scripts/apply_theme.js`.
+Builds the animated Kalaburgi "Know Your Position" PowerPoint. It needs the KYP PDF, `offices.json` and `branch_values.json` for the same date, plus `pdftotext`, `pptxgenjs`, `lxml`, and `PPTX_SKILL` pointing at the folder that holds `scripts/apply_theme.js`.
 
 1. `python3 parse.py KYP.pdf` writes `kyp.json` and checks it against the sheet's own branch counts.
 2. `node build.js` writes `raw.pptx`. It stops if a headline is no longer true for the new figures. Dates in the text are typed in, so change them by hand.
 3. `python3 animate.py raw.pptx deck.pptx` adds the ring movement and the entrances. `GLIDE` sets how long the rings take, in milliseconds.
 
-`rings.py` redraws the ring images.
+`rings.py` redraws the ring images. `districts.json` holds the Kalaburgi and Bidar map outlines (© OpenStreetMap contributors, ODbL 1.0) and the DP codes of the Bidar branches.
