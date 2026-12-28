@@ -16,6 +16,10 @@ def show(i, tgt): return (f'<p:set><p:cBhvr><p:cTn id="{i()}" dur="1" fill="hold
 def filt(i, tgt, f, d): return f'<p:animEffect transition="in" filter="{f}"><p:cBhvr><p:cTn id="{i()}" dur="{d}"/>{tgt}</p:cBhvr></p:animEffect>'
 def grow(i, tgt, attr, d): return (f'<p:anim calcmode="lin" valueType="num"><p:cBhvr><p:cTn id="{i()}" dur="{d}" fill="hold"/>{tgt}<p:attrNameLst><p:attrName>{attr}</p:attrName></p:attrNameLst></p:cBhvr>'
     f'<p:tavLst><p:tav tm="0"><p:val><p:fltVal val="0"/></p:val></p:tav><p:tav tm="100000"><p:val><p:strVal val="#{attr}"/></p:val></p:tav></p:tavLst></p:anim>')
+def drift(i, tgt, attr, off, t0, t1, d):         # from an offset to the real place, moving only between t0 and t1 of the time, eased at both ends
+    def left(q): u = min(1, max(0, (q - t0) / (t1 - t0))); return off * (1 - u ** 3 * (10 - 15 * u + 6 * u * u))
+    tav = ''.join(f'<p:tav tm="{q * 2000}"><p:val><p:strVal val="#{attr}{left(q / 50):+.5f}"/></p:val></p:tav>' for q in range(50)) + f'<p:tav tm="100000"><p:val><p:strVal val="#{attr}"/></p:val></p:tav>'
+    return f'<p:anim calcmode="lin" valueType="num"><p:cBhvr additive="base"><p:cTn id="{i()}" dur="{d}" fill="hold"/>{tgt}<p:attrNameLst><p:attrName>{attr}</p:attrName></p:attrNameLst></p:cBhvr><p:tavLst>{tav}</p:tavLst></p:anim>'
 def ncats(z, slide, rid):
     rels = z.read(f'ppt/slides/_rels/{slide}.rels').decode(); t = re.search(rf'<Relationship [^>]*Id="{rid}"[^>]*>', rels)[0]
     x = z.read('ppt/' + re.search(r'Target="(?:\.\./|/ppt/)([^"]+)"', t)[1]).decode(); return int(re.search(r'<c:cat>.*?<c:ptCount val="(\d+)"', x, re.S)[1])
@@ -45,6 +49,8 @@ def build(z, name, xml, k):
         body = show(i, tgt)
         if kind == 'wheel': fx.append(effect(i, 'entr', 21, 1, delay, body + filt(i, tgt, 'wheel(1)', dur)))
         elif kind == 'zoom': fx.append(effect(i, 'entr', 53, 16, delay, body + grow(i, tgt, 'ppt_w', dur) + grow(i, tgt, 'ppt_h', dur) + filt(i, tgt, 'fade', dur)))
+        elif kind.startswith('join'):          # join:dx,dy in inches: come across first, then settle the last bit into place
+            dx, dy = map(float, kind[5:].split(',')); fx.append(effect(i, 'entr', 2, 2 if dx > 0 else 8, delay, body + drift(i, tgt, 'ppt_x', dx / W, 0, .72, dur) + drift(i, tgt, 'ppt_y', dy / H, .45, 1, dur) + filt(i, tgt, 'fade', 1200)))
         elif kind == 'glide':                  # drift in from the left, slowing to a stop, while fading up
             fx.append(effect(i, 'entr', 2, 8, delay, body + f'<p:anim calcmode="lin" valueType="num"><p:cBhvr additive="base"><p:cTn id="{i()}" dur="{dur}" decel="100000" fill="hold"/>{tgt}<p:attrNameLst><p:attrName>ppt_x</p:attrName></p:attrNameLst></p:cBhvr>'
                 '<p:tavLst><p:tav tm="0"><p:val><p:strVal val="#ppt_x-0.08"/></p:val></p:tav><p:tav tm="100000"><p:val><p:strVal val="#ppt_x"/></p:val></p:tav></p:tavLst></p:anim>' + filt(i, tgt, 'fade', dur)))
