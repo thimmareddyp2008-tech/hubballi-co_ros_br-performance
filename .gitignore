@@ -1,0 +1,22 @@
+# Bank figures: workbooks and the data extracted from them
+*.xlsm
+*.xlsx
+/offices.json
+/branches.json
+/branch_values.json
+/new/
+/old/
+
+# Built by gen.py
+/doc_index.json
+/doc_app.json
+/doc_style.json
+/index_preview.html
+/shots/
+
+# Superseded copies
+/archive/
+
+.env*
+node_modules/
+__pycache__/
