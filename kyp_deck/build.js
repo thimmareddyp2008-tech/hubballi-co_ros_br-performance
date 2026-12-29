@@ -17,15 +17,16 @@ const sum = a => a.reduce((s, x) => s + x[1], 0);
 const THEME = { name: "Blue and Yellow Night", headFontFace: "Calibri", bodyFontFace: "Calibri",
   colors: { dk1: "F4F7FF", lt1: "050A1C", dk2: "A9BBDD", lt2: "0E1B3D", accent1: "2B7BFF", accent2: "FFC72E", accent3: "7FB6FF", accent4: "1B3F8F", accent5: "FFE08A", accent6: "3A5C9E", hlink: "7FB6FF", folHlink: "FFE08A" } };
 const X = THEME.colors, p = new pptxgen(), C = p.SchemeColor;
-p.layout = "LAYOUT_WIDE"; p.title = "Know Your Position: Kalaburgi Region, 27 December 2026"; p.author = "Kalaburgi Regional Office";
+const DATE = "28 December 2026", BAL = "27 December 2026";   // DATE: the KYP sheet. BAL: offices.json and branch_values.json
+p.layout = "LAYOUT_WIDE"; p.title = `Know Your Position: Kalaburgi Region, ${DATE}`; p.author = "Kalaburgi Regional Office";
 p.theme = { headFontFace: THEME.headFontFace, bodyFontFace: THEME.bodyFontFace };
 const ph = (name, type, x, y, w, h, o) => ({ placeholder: { options: { name, type, x, y, w, h, margin: 0, ...o }, text: "" } });
 p.defineSlideMaster({ title: "Cover", background: { color: C.background1 }, objects: [
   ph("title", "title", 0.8, 2.25, 8.2, 1.7, { fontSize: 60, bold: true, color: C.text1, align: "left", valign: "bottom" }),
   ph("body", "body", 0.8, 4.15, 5.9, 1.2, { fontSize: 22, color: C.text2, align: "left", valign: "top" })] });
-p.defineSlideMaster({ title: "Headline", background: { color: C.background1 },
+for (const [title, date] of [["Headline", DATE], ["Dated", BAL]]) p.defineSlideMaster({ title, background: { color: C.background1 },
   objects: [ph("title", "title", 0.6, 0.4, 12.1, 0.95, { fontSize: 34, bold: true, color: C.text1, align: "left", valign: "middle" }),
-    { text: { text: "Kalaburgi Region  |  Position as on 27 December 2026", options: { x: 0.6, y: 7.0, w: 8, h: 0.3, margin: 0, fontSize: 11, color: C.text2 } } }],
+    { text: { text: `Kalaburgi Region  |  Position as on ${date}`, options: { x: 0.6, y: 7.0, w: 8, h: 0.3, margin: 0, fontSize: 11, color: C.text2 } } }],
   slideNumber: { x: 12.1, y: 7.0, w: 0.6, h: 0.3, margin: 0, fontSize: 11, color: C.text2, align: "right" } });
 
 const an = (t, eff, d, name) => `@${t}|${eff}|${d}|${name}`;
@@ -67,27 +68,32 @@ const legend = (s, items, x, y, t) => items.forEach(([l, c, w], i) => { const xx
   s.addShape(p.ShapeType.ellipse, { x: xx, y: y + 0.07, w: 0.17, h: 0.17, fill: { color: c }, objectName: an(t, "fade", 800, "Key " + l) }); text(s, l, xx + 0.27, y, w - 0.3, 0.32, { fontSize: 14, color: C.text2, valign: "middle" }, an(t, "fade", 800, "Key text " + l)); });
 
 /* 1 */ { p.addSection({ title: "Region" });
-  const s = slide("Cover", "Region", "Know Your Position", "Position as on 27 December 2026, four days before the December close. Source: Resources Section KYP sheet, Kalaburgi Regional Office. Regional balances come from the Hubballi Circle dashboard for the same date.");
-  s.addText("Kalaburgi Region: where 49 branches stand against the December 2026 target, as on 27 December 2026", { placeholder: "body" });
+  const s = slide("Cover", "Region", "Know Your Position", `Position as on ${DATE}, three days before the December close. Source: Resources Section KYP sheet, Kalaburgi Regional Office. The district and growth slides use Hubballi Circle dashboard balances of ${BAL}, because the KYP sheet gives no amount for a parameter whose target is achieved.`);
+  s.addText(`Kalaburgi Region: where 49 branches stand against the December 2026 target, as on ${DATE}`, { placeholder: "body" });
   s.addImage({ path: "canara_logo.png", x: 0.8, y: 0.5, w: 1.682, h: 1.35, objectName: an(400, "glide", 2200, "Canara Bank logo"), altText: "Canara Bank logo" });
   text(s, "Canara Bank", 2.782, 0.52, 4.2, 0.68, { fontSize: 38, bold: true, valign: "middle" }, an(1000, "glide", 2200, "Bank name"));
   text(s, "Kalaburgi RO", 2.782, 1.17, 4.2, 0.62, { fontSize: 32, bold: true, color: C.accent2, valign: "middle" }, an(1600, "glide", 2200, "Office name")); }
 
-/* 2 */ { const s = slide("Headline", "Region", claim(RO.BUS === "ACH" && RO.CASA < 0, "Business target is met, but CASA is below March"), "Business and deposits have reached the December target. Advances are 0.59 crore short. CASA is the problem: it is below its own March level.");
+// Balance on the KYP date, worked out from the sheet: target less the gap, or March less the fall. null where the sheet only says ACH.
+const now = (m, k) => k === "ACH" ? null : k > 0 ? O[m].target - k : O[m].mar26 + k;
+
+/* 2 */ { const s = slide("Headline", "Region", claim(RO.BUS === "ACH" && RO.CASA > 0, `Business target is met, but CASA is ₹${f0(RO.CASA)} crore short`), `Business and deposits have reached the December target. The sheet gives no amount for an achieved target, so their rings are shown full. Advances are ${f2(RO.ADV)} crore short. CASA is back above its March level but has the largest gap to target.`);
   [["Business", "Business", RO.BUS], ["Deposits", "Deposits", RO.DEP], ["Advances", "Advances", RO.ADV], ["CASA", "CASA", RO.CASA]].forEach(([l, m, k], i) => {
-    const x = 0.6 + i * 3.075, t = 300 + i * 450, r = O[m], a = Math.floor(pct(r.cur, r.target) * 10) / 10, bad = k !== "ACH" && k < 0;
+    const x = 0.6 + i * 3.075, t = 300 + i * 450, r = O[m], v = now(m, k), a = v === null ? 100 : Math.floor(pct(v, r.target) * 10) / 10, bad = a < 98;
     card(s, x, 1.65, 2.875, 4.95, an(t, "fade", 1200, l + " card"));
     gauge(s, a, x + 0.24, 1.9, 2.4, bad ? C.accent2 : C.accent1, t + 300, l);
-    text(s, a.toFixed(1) + "%", x + 0.24, 2.7, 2.4, 0.8, { fontSize: 32, bold: true, align: "center", valign: "middle" }, an(t + 900, "zoom", 900, l + " percent"));
+    text(s, v === null ? "ACH" : a.toFixed(1) + "%", x + 0.24, 2.7, 2.4, 0.8, { fontSize: 32, bold: true, align: "center", valign: "middle" }, an(t + 900, "zoom", 900, l + " percent"));
     text(s, l, x + 0.2, 4.45, 2.475, 0.4, { fontSize: 20, bold: true, align: "center" }, an(t + 500, "fade", 1000, l + " label"));
-    text(s, "₹" + f0(r.cur) + " cr", x + 0.2, 4.87, 2.475, 0.5, { fontSize: 24, bold: true, align: "center", color: bad ? C.accent2 : C.accent3 }, an(t + 700, "fade", 1000, l + " balance"));
-    text(s, k === "ACH" ? `Target achieved\n₹${f2(r.cur - r.target)} cr ahead` : bad ? `₹${f2(-k)} cr below March, ₹${f2(r.target - r.cur)} cr short of target` : `₹${f2(k)} cr short of target`, x + 0.2, 5.55, 2.475, 0.9, { fontSize: 15, align: "center", color: C.text2 }, an(t + 900, "fade", 1000, l + " status")); }); }
+    text(s, v === null ? "Achieved" : "₹" + f0(v) + " cr", x + 0.2, 4.87, 2.475, 0.5, { fontSize: 24, bold: true, align: "center", color: bad ? C.accent2 : C.accent3 }, an(t + 700, "fade", 1000, l + " balance"));
+    text(s, v === null ? `December target of\n₹${f0(r.target)} cr reached` : `₹${f2(k)} cr short of target` + (v > r.mar26 ? `,\n₹${f2(v - r.mar26)} cr above March` : ""), x + 0.2, 5.55, 2.475, 0.9, { fontSize: 15, align: "center", color: C.text2 }, an(t + 900, "fade", 1000, l + " status")); }); }
+
+const balNote = s => text(s, `Balances as on ${BAL}`, 0.6, 1.27, 5, 0.3, { fontSize: 14, color: C.accent2 }, "Balance date");
 
 /* Districts */ { const G = JSON.parse(fs.readFileSync("districts.json")), V = JSON.parse(fs.readFileSync("../branch_values.json")).rows, inB = new Set(G.bidar);
   const tot = (bs, m, k) => V.filter(r => r.metric === m && bs.has(r.dp)).reduce((q, r) => q + (r[k] || 0), 0), set = f => new Set(B.filter(f).map(b => b.dp));
   const D = [["Kalaburgi", set(b => !inB.has(b.dp)), C.accent1, C.accent3, C.text1, [76.86, 17.22]], ["Bidar", set(b => inB.has(b.dp)), C.accent2, C.accent2, C.background1, [77.24, 18.0]]];
   const all = D.reduce((q, d) => q + tot(d[1], "Business", "cur"), 0); claim(G.bidar.every(d => B.some(b => b.dp === d)) && Math.abs(all - O.Business.cur) < 0.5, "districts add up to the RO");
-  const s = slide("Headline", "Region", "District Wise Business of Kalaburgi RO", `Bidar district (${D[1][1].size} branches): ${B.filter(b => inB.has(b.dp)).map(b => b.name).join(", ")}. Kalaburgi (Gulbarga) district (${D[0][1].size} branches): all the others. The split follows the district column of the Retail Mahotsav campaign dashboard. Branch balances are from the Hubballi Circle dashboard for the same date and add up to the RO total.`);
+  const s = slide("Dated", "Region", "District Wise Business of Kalaburgi RO", `Bidar district (${D[1][1].size} branches): ${B.filter(b => inB.has(b.dp)).map(b => b.name).join(", ")}. Kalaburgi (Gulbarga) district (${D[0][1].size} branches): all the others. The split follows the district column of the Retail Mahotsav campaign dashboard. Branch balances are from the Hubballi Circle dashboard of ${BAL} and add up to the RO total.`); balNote(s);
   // one scale for both districts, so their sizes and positions are true to each other
   const all2 = Object.values(G.outlines).flat(2), lon0 = Math.min(...all2.map(q => q[0])), lat1 = Math.max(...all2.map(q => q[1])), lat0 = Math.min(...all2.map(q => q[1])), k = 4.95 / (lat1 - lat0), kx = k * Math.cos(17.6 * Math.PI / 180);
   const X0 = 0.85, Y0 = 1.65, px = q => X0 + (q[0] - lon0) * kx, py = q => Y0 + (lat1 - q[1]) * k;
@@ -103,23 +109,24 @@ const legend = (s, items, x, y, t) => items.forEach(([l, c, w], i) => { const xx
   text(s, "Map: © OpenStreetMap contributors", 9.7, 7.0, 2.3, 0.3, { fontSize: 10, color: C.text2, align: "right" }, "Map credit"); }
 
 /* 3 */ { const d = O.Deposits, a = O.Advances, b = O.Business, up = b.cur - b.mar26;
-  const s = slide("Headline", "Region", claim(up > 0, `Business has grown ₹${f0(up)} crore since March`), "Deposits and advances have both grown in every period shown. The last pair of cylinders is 27 December 2026.");
+  const s = slide("Dated", "Region", claim(up > 0, `Business has grown ₹${f0(up)} crore since March`), `Deposits and advances were both higher at each date shown. The last pair of cylinders is ${BAL}, the latest date with full balances.`); balNote(s);
   const L = ["Mar-25", "27 Dec-25", "Mar-26", "27 Dec-26"], k = ["mar25", "dec25", "mar26", "cur"];
   cyl(s, [{ name: "Deposits", labels: L, values: k.map(q => d[q]) }, { name: "Advances", labels: L, values: k.map(q => a[q]) }], 0.5, 1.9, 8.4, 4.9, an(500, "chartcat", 1300, "Business growth chart"), "Cylinder chart of deposits and advances, March 2025 to 27 December 2026, in crore", { chartColors: [C.accent1, C.accent2] });
-  legend(s, [["Deposits, ₹ crore", C.accent1, 2.1], ["Advances, ₹ crore", C.accent2, 2.1]], 0.7, 1.5, 300);
+  legend(s, [["Deposits, ₹ crore", C.accent1, 2.1], ["Advances, ₹ crore", C.accent2, 2.1]], 0.7, 1.65, 300);
   [["Deposits since March", d, C.accent3], ["Advances since March", a, C.accent2]].forEach(([l, r, c], i) => { const y = 1.65 + i * 2.55, t = 2600 + i * 700;
     card(s, 9.2, y, 3.5, 2.25, an(t, "fade", 1100, l + " card")); text(s, "+₹" + f0(r.cur - r.mar26) + " cr", 9.45, y + 0.3, 3, 0.75, { fontSize: 36, bold: true, color: c }, an(t + 200, "zoom", 1000, l + " value"));
     text(s, l, 9.45, y + 1.1, 3, 0.35, { fontSize: 16, bold: true }, an(t + 300, "fade", 900, l)); text(s, `${pct(r.cur - r.mar26, r.mar26).toFixed(1)}% growth in nine months`, 9.45, y + 1.5, 3, 0.35, { fontSize: 14, color: C.text2 }, an(t + 400, "fade", 900, l + " growth")); }); }
 
-/* 4 */ { const D = O.Deposits, A = O.CASA, R = O.RTD, sh = q => pct(A[q], D[q]);
-  const s = slide("Headline", "Region", claim(sh("cur") < sh("mar26") - 3, `CASA has slipped from ${Math.round(sh("mar26"))}% to ${Math.round(sh("cur"))}% of deposits`), "Deposits grew, but the growth came from term money. CASA itself is 15.58 crore below March, so its share fell.");
-  [["March 2026", "mar26", 0.8], ["27 December 2026", "cur", 5.0]].forEach(([l, q, x], i) => { const t = 400 + i * 1500;
-    donut(s, ["CASA", "Retail term deposits", "Other deposits"], [A[q], R[q], D[q] - A[q] - R[q]], x, 2.2, 3.7, [C.accent2, C.accent1, C.accent6], an(t, "wheel", 2200, l + " mix"), `Deposit mix, ${l}: CASA ${sh(q).toFixed(1)}%`, 66);
-    text(s, sh(q).toFixed(1) + "%", x + 0.8, 3.45, 2.1, 0.75, { fontSize: 38, bold: true, align: "center", valign: "middle", color: C.accent2 }, an(t + 900, "zoom", 1000, l + " CASA share")); text(s, "CASA", x + 0.8, 4.2, 2.1, 0.35, { fontSize: 15, align: "center", color: C.text2 }, an(t + 1000, "fade", 900, l + " CASA"));
+/* 4 */ { const M = { Ind: O["SB Ind"].mar26, Inst: O["SB Inst"].mar26, CA: O.CA.mar26 }, sb = now("SB", RO.SB), ca = now("CASA", RO.CASA), ind = now("SB Ind", RO["SB IND"]), Q = { Ind: ind, Inst: sb - ind, CA: ca - sb };
+  claim(RO["SB INST"] === "ACH" && Q.Inst >= O["SB Inst"].target && RO.CA === "ACH" && Q.CA >= O.CA.target, "worked-out balances agree with the ACH marks");
+  const up = ca - O.CASA.mar26, s = slide("Headline", "Region", claim(up > 0 && ind < M.Ind, "CASA is back above March, but SB individual is not"), `CASA is ${f2(up)} crore above March, after being ${f2(O.CASA.mar26 - O.CASA.cur)} crore below it on ${BAL}. Current accounts and institutional savings have reached their targets. SB individual is ${f2(M.Ind - ind)} crore below March. Balances are worked out from the KYP sheet's gaps, the December targets and the March balances.`);
+  [["March 2026", M, O.CASA.mar26, 0.8], [DATE, Q, ca, 5.0]].forEach(([l, q, v, x], i) => { const t = 400 + i * 1500;
+    donut(s, ["SB individual", "SB institutional", "Current accounts"], [q.Ind, q.Inst, q.CA], x, 2.2, 3.7, [C.accent2, C.accent1, C.accent3], an(t, "wheel", 2200, l + " mix"), `CASA mix, ${l}: SB individual ${f0(q.Ind)}, SB institutional ${f0(q.Inst)}, current accounts ${f0(q.CA)} crore`, 66);
+    text(s, "₹" + f0(v) + " cr", x + 0.7, 3.45, 2.3, 0.75, { fontSize: 30, bold: true, align: "center", valign: "middle", color: C.accent2 }, an(t + 900, "zoom", 1000, l + " CASA")); text(s, "CASA", x + 0.8, 4.2, 2.1, 0.35, { fontSize: 15, align: "center", color: C.text2 }, an(t + 1000, "fade", 900, l + " CASA label"));
     text(s, l, x, 6.05, 3.7, 0.4, { fontSize: 18, bold: true, align: "center" }, an(t, "fade", 1000, l)); });
-  legend(s, [["CASA", C.accent2, 1.1], ["Retail term deposits", C.accent1, 2.3], ["Other deposits", C.accent6, 2]], 0.8, 1.6, 300);
-  const o = q => D[q] - A[q] - R[q]; card(s, 9.2, 1.65, 3.5, 4.95, an(3000, "fade", 1100, "Change card")); text(s, "Change since March", 9.45, 1.9, 3, 0.4, { fontSize: 18, bold: true }, an(3200, "fade", 900, "Change heading"));
-  [["Other deposits", o("cur") - o("mar26"), C.accent3], ["Retail term deposits", R.cur - R.mar26, C.accent3], ["CASA", A.cur - A.mar26, C.accent2]].forEach(([l, v, c], i) => { const y = 2.6 + i * 1.3;
+  legend(s, [["SB individual", C.accent2, 1.8], ["SB institutional", C.accent1, 2.0], ["Current accounts", C.accent3, 2]], 0.8, 1.6, 300);
+  card(s, 9.2, 1.65, 3.5, 4.95, an(3000, "fade", 1100, "Change card")); text(s, "Change since March", 9.45, 1.9, 3, 0.4, { fontSize: 18, bold: true }, an(3200, "fade", 900, "Change heading"));
+  [["Current accounts", Q.CA - M.CA, C.accent3], ["SB institutional", Q.Inst - M.Inst, C.accent3], ["SB individual", Q.Ind - M.Ind, C.accent2]].forEach(([l, v, c], i) => { const y = 2.6 + i * 1.3;
     text(s, (v < 0 ? "−" : "+") + "₹" + f2(Math.abs(v)) + " cr", 9.45, y, 3, 0.55, { fontSize: 28, bold: true, color: c }, an(3400 + i * 400, "fade", 1000, l + " change")); text(s, l, 9.45, y + 0.55, 3, 0.35, { fontSize: 15, color: C.text2 }, an(3500 + i * 400, "fade", 1000, l + " change label")); }); }
 
 /* 5 */ { p.addSection({ title: "Branches" });
@@ -130,7 +137,7 @@ const legend = (s, items, x, y, t) => items.forEach(([l, c, w], i) => { const xx
   text(s, `Number of branches out of ${N}. Only ${ACH["SB IND"]} branches have achieved the SB individual target.`, 0.7, 6.45, 12, 0.35, { fontSize: 15, color: C.text2 }, an(6000, "fade", 1200, "Reading note")); }
 
 /* 6 */ { const F = falls("CASA"), T = F.slice(0, 8), top3 = pct(sum(F.slice(0, 3)), sum(F));
-  const s = slide("Headline", "Branches", claim(top3 > 40, `Three branches account for ${Math.round(top3)}% of the CASA lost since March`), "Bars show how far each branch is below its March 2026 CASA. The share is of the total fall across the 27 branches that are below March, before the gains elsewhere.");
+  const s = slide("Headline", "Branches", claim(top3 > 40, `Three branches account for ${Math.round(top3)}% of the CASA lost since March`), `Bars show how far each branch is below its March 2026 CASA. The share is of the total fall across the ${F.length} branches that are below March, before the gains elsewhere.`);
   cyl(s, [{ name: "CASA below March, ₹ lakh", labels: T.map(q => q[0]), values: T.map(q => q[1]) }], 0.5, 1.9, 8.5, 4.9, an(500, "chartcat", 900, "CASA fall chart"), "Cylinders: eight branches with the largest CASA fall since March, in lakh", { chartColors: T.map((_, i) => i < 3 ? X.accent2 : X.accent1), catAxisLabelFontSize: 12 });
   text(s, "CASA below March 2026, ₹ lakh", 0.7, 1.5, 6, 0.35, { fontSize: 14, color: C.text2 }, an(300, "fade", 800, "Unit"));
   card(s, 9.2, 1.65, 3.5, 4.95, an(3600, "fade", 1100, "Summary card"));
@@ -138,7 +145,7 @@ const legend = (s, items, x, y, t) => items.forEach(([l, c, w], i) => { const xx
   text(s, "₹" + cr(sum(F)) + " cr", 9.45, 4.1, 3, 0.7, { fontSize: 36, bold: true, color: C.accent3 }, an(4300, "zoom", 1000, "All falls total")); text(s, `total fall across all ${F.length} branches that are below March`, 9.45, 4.85, 3, 0.8, { fontSize: 16 }, an(4500, "fade", 1000, "All falls label")); }
 
 /* 7 */ { const I = falls("SB INST"), D = falls("SB IND"), q = F => pct(sum(F.slice(0, 4)), sum(F));
-  const s = slide("Headline", "Branches", claim(q(I) > 80 && q(D) < 50, "Four branches drive the fall in institutional savings"), "The fall in institutional savings sits in four branches, so it is a matter of a few large accounts. The fall in individual savings is spread across 28 branches, so it needs effort everywhere.");
+  const s = slide("Headline", "Branches", claim(q(I) > 80 && q(D) < 50, `Four branches hold ${Math.round(q(I))}% of the institutional savings lost`), `The region has reached its institutional savings target, but ${I.length} branches are still below March and four of them hold most of that fall. The fall in individual savings is spread across ${D.length} branches, so it needs effort everywhere.`);
   [["SB institutional", I, 0.6, C.accent2], ["SB individual", D, 6.8, C.accent1]].forEach(([l, F, x, c], i) => { const t = 400 + i * 1300;
     card(s, x, 1.65, 5.9, 4.95, an(t, "fade", 1100, l + " card"));
     donut(s, [...F.slice(0, 4).map(z => z[0]), "Other branches"], [...F.slice(0, 4).map(z => z[1]), sum(F.slice(4))], x + 0.25, 2.45, 2.75, i ? [C.accent1, C.accent3, C.accent1, C.accent3, C.accent4] : [C.accent2, C.accent5, C.accent2, C.accent5, C.accent4], an(t + 300, "wheel", 2200, l + " concentration"), `${l}: four branches are ${q(F).toFixed(0)}% of the fall since March`, 66);
@@ -158,8 +165,8 @@ const legend = (s, items, x, y, t) => items.forEach(([l, c, w], i) => { const xx
 
 /* 9 */ { p.addSection({ title: "Loans and recovery" });
   const V = [["Personal loans", RO.OPL, C.accent2], ["Housing loans", RO.HL, C.accent1], ["Education loans", RO.EL, C.accent3], ["Vehicle loans", RO.VL, C.accent6]], tot = RO.RETAIL, sh = pct(RO.OPL, tot);
-  const s = slide("Headline", "Loans and recovery", claim(sh > 45 && sh < 50, `Personal loans are nearly half of the ₹${f0(tot)} crore retail gap`), "Retail is the largest lending gap. Agriculture needs 7.52 crore more. Gold and MSME have reached their targets for the region.");
-  donut(s, V.map(q => q[0]), V.map(q => q[1]), 0.7, 1.75, 4.7, V.map(q => q[2]), an(400, "wheel", 2600, "Retail gap split"), "Retail gap to target: personal 16.77, housing 9.03, education 6.44, vehicle 2.23 crore", 64);
+  const s = slide("Headline", "Loans and recovery", claim(sh > 45 && sh < 50, `Personal loans are nearly half of the ₹${f0(tot)} crore retail gap`), `Retail is the largest lending gap. Agriculture needs ${f2(RO.AGRI)} crore more. Gold and MSME have reached their targets for the region.`);
+  donut(s, V.map(q => q[0]), V.map(q => q[1]), 0.7, 1.75, 4.7, V.map(q => q[2]), an(400, "wheel", 2600, "Retail gap split"), `Retail gap to target: personal ${f2(RO.OPL)}, housing ${f2(RO.HL)}, education ${f2(RO.EL)}, vehicle ${f2(RO.VL)} crore`, 64);
   text(s, "₹" + f2(tot) + " cr", 1.85, 3.55, 2.4, 0.65, { fontSize: 30, bold: true, align: "center", valign: "middle" }, an(1300, "zoom", 1000, "Retail gap")); text(s, "short of target", 1.85, 4.2, 2.4, 0.35, { fontSize: 15, align: "center", color: C.text2 }, an(1500, "fade", 900, "Retail gap label"));
   V.forEach(([l, v, c], i) => { const y = 1.95 + i * 1.13, t = 1400 + i * 350; s.addShape(p.ShapeType.ellipse, { x: 5.8, y: y + 0.14, w: 0.26, h: 0.26, fill: { color: c }, objectName: an(t, "zoom", 700, l + " key") });
     text(s, "₹" + f2(v) + " cr", 6.25, y - 0.05, 2.6, 0.5, { fontSize: 26, bold: true }, an(t, "fade", 900, l + " gap")); text(s, l, 6.25, y + 0.45, 2.6, 0.35, { fontSize: 15, color: C.text2 }, an(t + 100, "fade", 900, l)); });
@@ -168,7 +175,7 @@ const legend = (s, items, x, y, t) => items.forEach(([l, c, w], i) => { const xx
   [["Achieved", "Gold loans", C.accent3], ["Achieved", "MSME", C.accent3], ["₹" + f2(RO.AGRI) + " cr", "Agriculture, still needed", C.accent2]].forEach(([v, l, c], i) => { const y = 2.6 + i * 1.3; text(s, v, 9.45, y, 3, 0.55, { fontSize: 28, bold: true, color: c }, an(3200 + i * 350, "fade", 1000, l + " status")); text(s, l, 9.45, y + 0.55, 3, 0.35, { fontSize: 15, color: C.text2 }, an(3300 + i * 350, "fade", 1000, l)); }); }
 
 /* 10 */ { const F = falls("NPA"), T = F.slice(0, 8), sh = pct(F[0][1], sum(F));
-  const s = slide("Headline", "Loans and recovery", claim(F[0][0] === "Afzalpur" && sh > 25 && F[0][1] > 3 * F[1][1], `Afzalpur alone holds ${Math.round(sh)}% of the rise in NPA`), "Cylinders show how far NPA has risen above March 2026. The share is of the total rise across the 26 branches where NPA is up, before reductions elsewhere.");
+  const s = slide("Headline", "Loans and recovery", claim(F[0][0] === "Afzalpur" && sh > 25 && F[0][1] > 3 * F[1][1], `Afzalpur alone holds ${Math.round(sh)}% of the rise in NPA`), `Cylinders show how far NPA has risen above March 2026. The share is of the total rise across the ${F.length} branches where NPA is up, before reductions elsewhere.`);
   text(s, "NPA above March 2026, ₹ lakh", 0.7, 1.5, 7, 0.35, { fontSize: 14, color: C.text2 }, an(300, "fade", 800, "Unit"));
   cyl(s, [{ name: "NPA above March, ₹ lakh", labels: T.map(q => q[0]), values: T.map(q => q[1]) }], 0.5, 1.9, 8.5, 4.9, an(500, "chartcat", 900, "NPA rise chart"), "Cylinders: eight branches with the largest NPA rise since March, in lakh", { chartColors: T.map((_, i) => i < 1 ? X.accent2 : X.accent1), catAxisLabelFontSize: 12 });
   card(s, 9.2, 1.65, 3.5, 4.95, an(3500, "fade", 1100, "NPA card"));
@@ -184,7 +191,7 @@ const legend = (s, items, x, y, t) => items.forEach(([l, c, w], i) => { const xx
   text(s, "Taller is better: share of each executive’s branches at or above March 2026 level (for NPA, at or below March)", 0.7, 6.5, 12, 0.35, { fontSize: 15, color: C.text2 }, an(4500, "fade", 1200, "Reading note")); }
 
 /* 12 */ { const c = falls("CASA"), i = falls("SB INST"), r = falls("NPA"), g = gaps("BUS"); p.addSection({ title: "Next steps" });
-  const s = slide("Headline", "Next steps", "Four moves for the last four days of December", "Suggested priorities drawn from the figures on the earlier slides. Four days remain from 27 to 31 December.");
+  const s = slide("Headline", "Next steps", "Four moves for the last three days of December", "Suggested priorities drawn from the figures on the earlier slides. Three days remain after 28 December.");
   [["Win back large SB accounts", "₹" + cr(sum(i.slice(0, 4))) + " cr", `Fall since March at ${i.slice(0, 4).map(z => z[0]).join(", ").replace(/, ([^,]*)$/, " and $1")}. Meet these depositors`, C.accent2],
    ["Run an SB individual drive", NEG["SB IND"] + " branches", `Ask every branch below March for daily SB balances. The region is ₹${f2(-RO["SB IND"])} cr below March`, C.accent3],
    ["Push personal and housing loans", "₹" + f2(RO.OPL + RO.HL) + " cr", "Disburse sanctioned cases first. These two products are three quarters of the retail gap", C.accent3],
