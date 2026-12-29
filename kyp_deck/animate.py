@@ -26,6 +26,7 @@ def ncats(z, slide, rid):
 def build(z, name, xml, k):
     root = etree.fromstring(xml); i = Ids(); fx = []; bld = []
     for num, el in enumerate(root.iter(f'{{{P}}}cNvPr'), 1): el.set('id', str(num))   # pptxgenjs repeats ids; animations need unique ones
+    ends = [int(d) + int(t) for d, t in re.findall(r'"@(\d+)\|join[^|]*\|(\d+)\|', xml.decode())]; glide = max(ends, default=GLIDE)   # on a slide with a join, the rings stop with it
     for el in root.iter(f'{{{P}}}cNvPr'):
         n, sid = el.get('name'), el.get('id'); tgt = f'<p:tgtEl><p:spTgt spid="{sid}"/></p:tgtEl>'
         if n.startswith('ring_'):
@@ -33,8 +34,8 @@ def build(z, name, xml, k):
             bow = .12                          # bend the path a little so the drift is an arc
             c1 = (dx * .33 - dy * bow, dy * .33 + dx * bow); c2 = (dx * .67 - dy * bow, dy * .67 + dx * bow)
             path = f'M 0 0 C {c1[0]:.5f} {c1[1]:.5f} {c2[0]:.5f} {c2[1]:.5f} {dx:.5f} {dy:.5f}'
-            fx.append(effect(i, 'path', 0, 0, 0, f'<p:animMotion origin="layout" path="{path}" pathEditMode="relative" ptsTypes="AA"><p:cBhvr><p:cTn id="{i()}" dur="{GLIDE}" fill="hold"/>{tgt}<p:attrNameLst><p:attrName>ppt_x</p:attrName><p:attrName>ppt_y</p:attrName></p:attrNameLst></p:cBhvr></p:animMotion>'))
-            fx.append(effect(i, 'emph', 8, 0, 0, f'<p:animRot by="{round((r1 - r0) * 60000)}"><p:cBhvr><p:cTn id="{i()}" dur="{GLIDE}" fill="hold"/>{tgt}<p:attrNameLst><p:attrName>r</p:attrName></p:attrNameLst></p:cBhvr></p:animRot>'))
+            fx.append(effect(i, 'path', 0, 0, 0, f'<p:animMotion origin="layout" path="{path}" pathEditMode="relative" ptsTypes="AA"><p:cBhvr><p:cTn id="{i()}" dur="{glide}" fill="hold"/>{tgt}<p:attrNameLst><p:attrName>ppt_x</p:attrName><p:attrName>ppt_y</p:attrName></p:attrNameLst></p:cBhvr></p:animMotion>'))
+            fx.append(effect(i, 'emph', 8, 0, 0, f'<p:animRot by="{round((r1 - r0) * 60000)}"><p:cBhvr><p:cTn id="{i()}" dur="{glide}" fill="hold"/>{tgt}<p:attrNameLst><p:attrName>r</p:attrName></p:attrNameLst></p:cBhvr></p:animRot>'))
             el.set('name', q.capitalize() + ' ring'); continue
         if not n.startswith('@'): continue
         delay, kind, dur, nice = n[1:].split('|', 3); el.set('name', nice); delay = int(delay)
