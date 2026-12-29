@@ -20,3 +20,8 @@
 .env*
 node_modules/
 __pycache__/
+
+# KYP deck: extracted figures and the built deck
+/kyp_deck/kyp.json
+*.pptx
+/kyp_deck/rings.json
