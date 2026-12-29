@@ -3,7 +3,7 @@ import json, re, sys, zipfile
 from lxml import etree
 P = 'http://schemas.openxmlformats.org/presentationml/2006/main'; A = 'http://schemas.openxmlformats.org/drawingml/2006/main'
 POS = json.load(open('rings.json')); W, H = 13.333, 7.5
-GLIDE = 7000                                   # ms the rings take to drift to their new place
+GLIDE = 8500                                   # ms the rings take to drift to their new place
 class Ids:
     n = 2
     def __call__(s): s.n += 1; return s.n
