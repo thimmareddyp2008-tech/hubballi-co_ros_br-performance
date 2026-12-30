@@ -44,7 +44,7 @@ dash.calc('trend', {title: 'Parameter over time', description: 'Actuals at each 
     const p = dash.params(), metric = p.metric || 'Business', office = p.office || 'Circle';
     const r = p.dp ? values.find((x) => String(x.dp) === String(p.dp) && x.metric === metric) : offices.find((x) => x.office === office && x.metric === metric);
     if (!r) return [];
-    return [['Mar-25', 'mar25', 'actual'], ['27 Dec-25', 'dec25', 'actual'], ['Mar-26', 'mar26', 'actual'], ['30 Nov-26', 'nov26', 'actual'], ['27 Dec-26', 'cur', 'actual'], ['Dec-26 target', 'target', 'target'], ['Mar-27 target', 'mar27', 'target']]
+    return [['Mar-25', 'mar25', 'actual'], ['29 Dec-25', 'dec25', 'actual'], ['Mar-26', 'mar26', 'actual'], ['30 Nov-26', 'nov26', 'actual'], ['29 Dec-26', 'cur', 'actual'], ['Dec-26 target', 'target', 'target'], ['Mar-27 target', 'mar27', 'target']]
       .filter((x) => r[x[1]] != null).map((x) => ({point: x[0], kind: x[2], value: r[x[1]]}));
   }});
 dash.calc('scorecard', {title: 'Target achievement by office', description: 'Balance as a percent of the Dec-26 target. NPA is target as a percent of balance.', inputs: ['offices'],
@@ -127,18 +127,18 @@ const bars = (el, items, metric) => { const lo = Math.min(0, d3.min(items, (d) =
     b.append(n, t, mk('span', 'v ' + (good(metric, d.v) ? 'up' : 'dn'), sgn(d.v))); return b; })); };
 dash.draw('robars', (el) => { const rows = get(el, 'ro_view'); if (!rows) return; const p = P();
   bars(el, rows.slice().sort((a, b) => (p.metric === 'NPA' ? a.diff - b.diff : b.diff - a.diff)).map((r) => ({name: r.office, v: r.diff, on: r.office === p.office, go: () => { openTab(r.office.toLowerCase(), true); each('#top', (h) => h.scrollIntoView({block: 'start'})); },
-    tip: `${r.office} RO\n27 Dec-26: ₹${amt(r.cur)} cr\n${BASIS[p.basis]}: ₹${amt(r.base)} cr\nDifference: ${sgn(r.diff)} cr (${sgn(r.diff_pct)}%)`})), p.metric); tips(el); });
+    tip: `${r.office} RO\n29 Dec-26: ₹${amt(r.cur)} cr\n${BASIS[p.basis]}: ₹${amt(r.base)} cr\nDifference: ${sgn(r.diff)} cr (${sgn(r.diff_pct)}%)`})), p.metric); tips(el); });
 dash.draw('movers', (el) => { const rows = get(el, 'branch_view'); if (!rows) return; const p = P(), up = el.dataset.side === 'top', s = p.metric === 'NPA' ? -1 : 1;
   const list = rows.slice().sort((a, b) => (up ? b.diff - a.diff : a.diff - b.diff) * s).slice(0, 10); if (!list.length) { el.replaceChildren('No branches match these filters.'); return; }
   bars(el, list.map((r) => ({name: r.branch, sub: `${r.ro}, ${r.dp}`, v: r.diff, on: String(r.dp) === String(p.dp), go: () => pickBranch(r.dp),
-    tip: `${r.branch} (${r.dp}), ${r.ro}\n27 Dec-26: ₹${amt(r.cur)} cr\nMar-26: ₹${amt(r.mar26)} cr\nDec-26 target: ₹${amt(r.target)} cr`})), p.metric); tips(el); });
+    tip: `${r.branch} (${r.dp}), ${r.ro}\n29 Dec-26: ₹${amt(r.cur)} cr\nMar-26: ₹${amt(r.mar26)} cr\nDec-26 target: ₹${amt(r.target)} cr`})), p.metric); tips(el); });
 dash.draw('trend', (el) => { const rows = get(el, 'trend'); if (rows) columns(el, rows); });
 const columns = (el, rows) => { el.replaceChildren(); const W = el.clientWidth, slim = W < 420, foot = slim ? 64 : 48, H = 330, x = d3.scaleBand(rows.map((r) => r.point), [0, W]).paddingInner(0.28).paddingOuter(slim ? 0.25 : 0.05), y = d3.scaleLinear([0, d3.max(rows, (r) => r.value) || 1], [H - foot, 28]);
   const svg = d3.select(el).append('svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', LABEL[P().metric] + ': ' + rows.map((r) => `${r.point} ${amt(r.value)}`).join(', '));
   const g = svg.selectAll('g').data(rows).join('g').attr('data-tip', (r) => `${r.point}\n₹${amt(r.value)} cr`), c = (r) => x(r.point) + x.bandwidth() / 2;
   g.append('rect').attr('x', (r) => x(r.point)).attr('y', 0).attr('width', x.bandwidth()).attr('height', H).style('fill', 'transparent');
   g.append('rect').attr('x', (r) => x(r.point) + 1).attr('width', Math.max(1, x.bandwidth() - 2)).attr('y', (r) => y(Math.max(0, r.value))).attr('height', (r) => Math.max(1, y(0) - y(Math.max(0, r.value)))).attr('rx', 4)
-    .style('fill', (r) => (r.kind === 'target' ? '#d28e0522' : r.point === '27 Dec-26' ? '#e24d8b' : '#338ced')).style('stroke', (r) => (r.kind === 'target' ? '#ffc64a' : 'none')).style('stroke-width', 2).style('stroke-dasharray', '5 4');
+    .style('fill', (r) => (r.kind === 'target' ? '#d28e0522' : r.point === '29 Dec-26' ? '#e24d8b' : '#338ced')).style('stroke', (r) => (r.kind === 'target' ? '#ffc64a' : 'none')).style('stroke-width', 2).style('stroke-dasharray', '5 4');
   g.append('text').attr('x', c).attr('y', (r) => y(Math.max(0, r.value)) - 8).attr('text-anchor', 'middle').text((r) => (r.value >= 10000 && W < 520 ? nf(r.value / 1000, 1) + 'k' : amt(r.value)));
   g.each(function (r) { const w = r.point.split(slim ? /[ -]/ : ' '), t = d3.select(this).append('text').attr('text-anchor', 'middle').attr('y', H - foot + 22); w.forEach((s, i) => t.append('tspan').attr('x', c(r)).attr('dy', i ? 16 : 0).text(slim && s === 'target' ? 'tgt' : s)); });
   tips(el); };
@@ -146,7 +146,7 @@ const heatColor = d3.scaleLinear([85, 99.99, 100, 115], ['#bb2f3c', '#5a2f55', '
 dash.draw('heat', (el) => { const rows = get(el, 'scorecard'); if (!rows) return; const p = P(), ms = Object.keys(LABEL), by = new Map(rows.map((r) => [r.office + '|' + r.metric, r])), g = mk('div', 'hc-heat'); g.style.gridTemplateColumns = `96px repeat(${ms.length},minmax(46px,1fr))`;
   g.append(mk('span', 'o', ''), ...ms.map((m) => mk('span', '', m)));
   for (const o of ['Circle', ...RO]) { g.append(mk('span', 'o', o)); for (const m of ms) { const r = by.get(o + '|' + m), b = mk('button', o === p.office && m === p.metric ? 'on' : '', r ? nf(r.ach, 0) : '—'); b.type = 'button';
-    if (r) { b.style.background = heatColor(r.ach); b.dataset.tip = `${o}, ${LABEL[m]}\n${pct(r.ach)} of target\n27 Dec-26: ₹${amt(r.cur)} cr\nTarget: ₹${amt(r.target)} cr\nGap: ${sgn(r.gap)} cr`; b.setAttribute('aria-label', `${o} ${LABEL[m]} ${pct(r.ach)}`); b.onclick = () => dash.setParams({office: o, dp: '', metric: m}); } g.append(b); } }
+    if (r) { b.style.background = heatColor(r.ach); b.dataset.tip = `${o}, ${LABEL[m]}\n${pct(r.ach)} of target\n29 Dec-26: ₹${amt(r.cur)} cr\nTarget: ₹${amt(r.target)} cr\nGap: ${sgn(r.gap)} cr`; b.setAttribute('aria-label', `${o} ${LABEL[m]} ${pct(r.ach)}`); b.onclick = () => dash.setParams({office: o, dp: '', metric: m}); } g.append(b); } }
   el.replaceChildren(g); tips(el); });
 const MIXC = ['#338ced', '#e76624', '#00a888', '#d28e05', '#e24d8b'];
 dash.draw('mixd', (el) => { const all = get(el, 'mix'); if (all) donut(el, all.filter((r) => r.group === el.dataset.g)); });
@@ -182,7 +182,7 @@ dash.draw('count', (el) => { const r = shown(); el.textContent = r ? String(r.le
 // ---------- Regional office tabs ----------
 dash.calc('ro_detail', {title: 'Regional office parameters in detail', description: 'Every parameter of every regional office: changes, growth, target position, pace still needed, rank among the eight offices and branch counts.', inputs: ['offices', 'branches', 'branch_values'],
   fn: (offices, branches, values) => {
-    const DAYS_LEFT = 4; // 27 to 31 December 2026
+    const DAYS_LEFT = 2; // 29 to 31 December 2026
     const ro = new Map(branches.map((b) => [b.dp, b.ro])), tally = {};
     for (const v of values) { const t = tally[ro.get(v.dp) + '|' + v.metric] ||= {n: 0, below: 0, met: 0}, npa = v.metric === 'NPA';
       t.n++; if (npa ? v.cur > v.mar26 : v.cur < v.mar26) t.below++; if (npa ? v.cur <= v.target : v.cur >= v.target) t.met++; }
@@ -207,7 +207,7 @@ dash.calc('ro_story', {title: 'Regional office summary', description: 'Strongest
 dash.calc('ro_growth', {title: 'Where growth since March came from', description: 'Change since Mar-26 in each part of deposits and advances. Other parts are the total less the named ones.', inputs: ['ro_detail'],
   fn: (detail) => [...new Set(detail.map((r) => r.office))].flatMap((office) => { const c = Object.fromEntries(detail.filter((r) => r.office === office).map((r) => [r.metric, r.change]));
     return [['Current account', c.CA], ['Savings bank', c.SB], ['Retail term deposits', c.RTD], ['Other deposits', c.Deposits - c.CASA - c.RTD], ['Agriculture', c.Agri], ['Gold loans', c.Gold], ['MSME', c.MSME], ['Retail credit', c.Retail], ['Other advances', c.Advances - c.Agri - c.Gold - c.MSME - c.Retail]].map((x) => ({office, part: x[0], change: x[1]})); })});
-dash.calc('ro_mix', {title: 'Deposit and advances mix by regional office', description: 'Parts of deposits and of advances on 27 December 2026.', inputs: ['offices'],
+dash.calc('ro_mix', {title: 'Deposit and advances mix by regional office', description: 'Parts of deposits and of advances on 29 December 2026.', inputs: ['offices'],
   fn: (offices) => [...new Set(offices.map((r) => r.office))].filter((o) => o !== 'Circle').flatMap((office) => { const v = Object.fromEntries(offices.filter((r) => r.office === office).map((r) => [r.metric, r.cur]));
     const build = (group, parts, rest) => [...parts, [rest, Math.max(0, v[group] - parts.reduce((s, x) => s + x[1], 0))]].map((x) => ({office, group, part: x[0], value: x[1], share: 100 * x[1] / v[group]}));
     return [...build('Deposits', [['Current account', v.CA], ['Savings bank', v.SB], ['Retail term deposits', v.RTD]], 'Other deposits'), ...build('Advances', [['Agriculture', v.Agri], ['Gold loans', v.Gold], ['MSME', v.MSME], ['Retail credit', v.Retail]], 'Other advances')]; })});
@@ -241,11 +241,11 @@ dash.draw('versus', (el) => { const rows = get(el, 'scorecard'); if (!rows) retu
     i.style.cssText = `left:${Math.min(a, z)}%;width:${Math.abs(a - z)}%;background:${r.ach >= 100 ? '#00a888' : '#e5605c'}`; u.style.left = z + '%'; k.style.left = at(c.ach) + '%'; t.append(i, u, k);
     b.append(mk('span', 'n', LABEL[m]), t, mk('span', 'v ' + (r.ach >= 100 ? 'up' : 'dn'), pct(r.ach))); return b; })); tips(el); });
 dash.draw('rotrend', (el) => { const rows = get(el, 'ro_detail'); if (!rows) return; const m = P().metric, r = rows.find((x) => x.office === own(el) && x.metric === m); if (!r) return;
-  columns(el, [['Mar-25', r.mar25], ['27 Dec-25', r.dec25], ['Mar-26', r.mar26], ['30 Nov-26', r.nov26], ['27 Dec-26', r.cur], ['Dec-26 target', r.target]].filter((x) => x[1] != null).map((x) => ({point: x[0], value: x[1], kind: x[0].endsWith('target') ? 'target' : 'actual'}))); });
+  columns(el, [['Mar-25', r.mar25], ['29 Dec-25', r.dec25], ['Mar-26', r.mar26], ['30 Nov-26', r.nov26], ['29 Dec-26', r.cur], ['Dec-26 target', r.target]].filter((x) => x[1] != null).map((x) => ({point: x[0], value: x[1], kind: x[0].endsWith('target') ? 'target' : 'actual'}))); });
 dash.draw('romix', (el) => { const rows = get(el, 'ro_mix'); if (rows) donut(el, rows.filter((r) => r.office === own(el) && r.group === el.dataset.g)); });
 dash.draw('romovers', (el) => { const rows = get(el, 'branch_lines'); if (!rows) return; const p = P(), f = {target: 'gap', mar26: 'change', prev: 'day'}[p.basis], up = el.dataset.side === 'top', s = p.metric === 'NPA' ? -1 : 1, o = own(el);
   bars(el, rows.filter((r) => r.ro === o && r.metric === p.metric).sort((a, b) => (up ? b[f] - a[f] : a[f] - b[f]) * s).slice(0, 10).map((r) => ({name: r.branch, sub: String(r.dp), v: r[f], go: () => profile(r.dp, o),
-    tip: `${r.branch} (${r.dp})\n27 Dec-26: ₹${amt(r.cur)} cr\nMar-26: ₹${amt(r.mar26)} cr\nDec-26 target: ₹${amt(r.target)} cr`})), p.metric); tips(el); });
+    tip: `${r.branch} (${r.dp})\n29 Dec-26: ₹${amt(r.cur)} cr\nMar-26: ₹${amt(r.mar26)} cr\nDec-26 target: ₹${amt(r.target)} cr`})), p.metric); tips(el); });
 dash.draw('segments', (el) => { const s = dash.data('ro_segments'); if (s.status !== 'ok') { el.replaceChildren(); return; } const o = own(el), order = ['Rural', 'Semi-urban', 'Urban', 'Unclassified', 'Exceptionally large', 'Very large', 'Large', 'Medium', 'Small'];
   el.replaceChildren(...s.data.filter((r) => r.office === o).sort((a, b) => order.indexOf(a.group) - order.indexOf(b.group)).map((r) => { const tr = mk('tr'); tr.dataset.key = `${r.office},${encodeURIComponent(r.group)}`; const c = (v) => 'r ' + (v >= 0 ? 'up' : 'dn');
     tr.append(mk('td', '', r.group), mk('td', 'r', String(r.branches)), mk('td', 'r', amt(r.business)), mk('td', c(r.change), sgn(r.change)), mk('td', 'r', pct(r.ach)), mk('td', 'r', String(r.met)), mk('td', c(r.casa_change), sgn(r.casa_change)), mk('td', 'r', amt(r.npa))); return tr; })); });
@@ -256,7 +256,7 @@ const lines = (o) => { const s = dash.data('branch_lines'); if (s.status !== 'ok
 dash.draw('matrix', (el) => { if (!get(el, 'branch_lines')) return; const key = P().metric, list = lines(own(el)), ms = Object.keys(LABEL), g = mk('div', 'hc-heat hc-mx'); g.style.gridTemplateColumns = `170px repeat(${ms.length},minmax(50px,1fr))`;
   list.sort((a, b) => (a.m[key].ach ?? 1e9) - (b.m[key].ach ?? 1e9)); g.append(mk('span', 'o h', 'Branch'), ...ms.map((m) => mk('span', 'h' + (m === key ? ' k' : ''), m)));
   for (const b of list) { g.append(mk('span', 'o', b.branch)); for (const m of ms) { const r = b.m[m], c = mk('button', '', r.ach == null ? '—' : r.ach > 999 ? '>999' : nf(r.ach, 0)); c.type = 'button'; c.tabIndex = -1; c.style.background = r.ach == null ? '#2b2554' : heatColor(r.ach);
-    c.dataset.tip = `${b.branch}, ${LABEL[m]}\n${r.ach == null ? 'No balance or no target' : pct(r.ach) + ' of target'}\n27 Dec-26: ₹${amt(r.cur)} cr\nTarget: ₹${amt(r.target)} cr\nSince Mar-26: ${sgn(r.change)} cr`; c.onclick = () => profile(b.dp, own(el)); g.append(c); } }
+    c.dataset.tip = `${b.branch}, ${LABEL[m]}\n${r.ach == null ? 'No balance or no target' : pct(r.ach) + ' of target'}\n29 Dec-26: ₹${amt(r.cur)} cr\nTarget: ₹${amt(r.target)} cr\nSince Mar-26: ${sgn(r.change)} cr`; c.onclick = () => profile(b.dp, own(el)); g.append(c); } }
   el.replaceChildren(g); tips(el); });
 const chosen = (o) => { const list = lines(o); if (!list || !list.length) return null; return list.find((b) => String(b.dp) === String(dash.params().branch ?? '')) || list.sort((a, b) => a.m.Business.gap - b.m.Business.gap)[0]; };
 const profile = (dp, o) => { dash.setParams({branch: String(dp)}); each(`#${o.toLowerCase()}-branch`, (e) => e.scrollIntoView({block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'})); };
