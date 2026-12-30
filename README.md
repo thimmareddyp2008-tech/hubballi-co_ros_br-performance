@@ -19,3 +19,7 @@ The workbooks and the figures extracted from them are not in this repository (se
 2. Run `python3 cmp.py` and check the totals.
 3. Copy the `new/` files to the top folder. Change the dates in `gen.py`, `page.js` and `doc_branch_values.json`, and `DAYS_LEFT` in `page.js`.
 4. Run `python3 gen.py`, then the browser test.
+
+## Holidays 2027
+
+`holidays-2027/index.html` is a separate, self-contained page: the 2027 holiday dashboard, transcribed from the bank's Kannada wall calendar. To change a holiday, edit the `H` array in its script; an entry ending in `,1` is a bank day on which branches stay open.
