@@ -91,8 +91,8 @@ else $("next").innerHTML="<div></div><strong>No named holidays remain in 2027</s
 $("figs").innerHTML=[[named.length,"named holidays, three on days already closed"],[days.filter(s=>weekly(s).endsWith("Saturday")).length,"second and fourth Saturdays closed"],[days.filter(s=>wd(s)===0).length,"Sundays"],[work,"working days"]].map(([n,t])=>`<div><dt>${t}</dt><dd>${n}</dd></div>`).join("");
 
 $("year").innerHTML=M.map((m,i)=>{const a=days.filter(s=>mn(s)===i),w=a.filter(s=>!closed(s)).length;
-return `<div class="m"><h3>${K[i]} / ${m}</h3><small>${w} working days</small><div class="g">${["S","M","T","W","T","F","S"].map(x=>`<span aria-hidden="true">${x}</span>`).join("")}${a.map((s,j)=>{const h=by[s],why=h?h.en:weekly(s);
-return `<button data-d="${s}" aria-pressed="false" class="${h?h.open?"e":"h":weekly(s)?"c":""}${s===now?" t":""}"${j?"":` style="grid-column:${wd(s)+1}"`} title="${why}" aria-label="${W[wd(s)]} ${fmt(s)}${why?", "+why:""}">${dn(s)}</button>`}).join("")}</div></div>`}).join("");
+return `<div class="m"><h3>${K[i]} / ${m}</h3><small>${w} working days</small><div class="g">${["M","T","W","T","F","S","S"].map(x=>`<span aria-hidden="true">${x}</span>`).join("")}${a.map((s,j)=>{const h=by[s],why=h?h.en:weekly(s);
+return `<button data-d="${s}" aria-pressed="false" class="${h?h.open?"e":"h":weekly(s)?"c":""}${s===now?" t":""}"${j?"":` style="grid-column:${(wd(s)+6)%7+1}"`} title="${why}" aria-label="${W[wd(s)]} ${fmt(s)}${why?", "+why:""}">${dn(s)}</button>`}).join("")}</div></div>`}).join("");
 
 let sel=now>="2027-01-01"&&now<="2027-12-31"?now:"2027-01-01";
 const pick=s=>{if(!days.includes(s))return;sel=s;$("day").value=s;
