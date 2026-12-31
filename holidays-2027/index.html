@@ -32,6 +32,7 @@ input{height:44px;font:inherit;font-size:16px;color:var(--ink);background:var(--
 section{padding-block:38px 0}
 .year{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;margin-top:18px}
 .m{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 12px 12px}
+.m.cur{border:2px solid var(--gold)}.m.cur h3{color:var(--gold)}
 .m small{display:block;font-size:14px;color:var(--mut);margin:2px 0 8px}
 .g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
 .g span{text-align:center;font-size:13px;color:var(--mut)}
@@ -90,8 +91,10 @@ if(nx){const n=gap(now,nx.d);$("next").innerHTML=`<div><b>${dn(nx.d)}</b><span c
 else $("next").innerHTML="<div></div><strong>No named holidays remain in 2027</strong>";
 $("figs").innerHTML=[[named.length,"named holidays, three on days already closed"],[days.filter(s=>weekly(s).endsWith("Saturday")).length,"second and fourth Saturdays closed"],[days.filter(s=>wd(s)===0).length,"Sundays"],[work,"working days"]].map(([n,t])=>`<div><dt>${t}</dt><dd>${n}</dd></div>`).join("");
 
+// The month to open on: the present one, or the nearest end of 2027 outside that year.
+const cur=now<"2027"?0:now>"2027-12-31"?11:mn(now);
 $("year").innerHTML=M.map((m,i)=>{const a=days.filter(s=>mn(s)===i),w=a.filter(s=>!closed(s)).length;
-return `<div class="m"><h3>${K[i]} / ${m}</h3><small>${w} working days</small><div class="g">${["M","T","W","T","F","S","S"].map(x=>`<span aria-hidden="true">${x}</span>`).join("")}${a.map((s,j)=>{const h=by[s],why=h?h.en:weekly(s);
+return `<div class="m${i===cur?" cur":""}"><h3>${K[i]} / ${m}</h3><small>${w} working days</small><div class="g">${["M","T","W","T","F","S","S"].map(x=>`<span aria-hidden="true">${x}</span>`).join("")}${a.map((s,j)=>{const h=by[s],why=h?h.en:weekly(s);
 return `<button data-d="${s}" aria-pressed="false" class="${h?h.open?"e":"h":weekly(s)?"c":""}${s===now?" t":""}"${j?"":` style="grid-column:${(wd(s)+6)%7+1}"`} title="${why}" aria-label="${W[wd(s)]} ${fmt(s)}${why?", "+why:""}">${dn(s)}</button>`}).join("")}</div></div>`}).join("");
 
 let sel=now>="2027-01-01"&&now<="2027-12-31"?now:"2027-01-01";
@@ -112,5 +115,8 @@ const note=h=>h.open?"Branches open":weekly(h.d)?"Falls on a "+weekly(h.d).repla
 $("list").innerHTML=H.map(h=>`<tr class="${h.d<now?"past":""}"><td>${W[wd(h.d)].slice(0,3)} ${dn(h.d)} ${M[mn(h.d)].slice(0,3)}</td><td>${h.en}</td><td lang="kn">${h.kn}</td><td class="mut">${note(h)}</td></tr>`).join("");
 $("copy").onclick=async e=>{const b=e.target;try{await navigator.clipboard.writeText("Canara Bank holidays 2027\n"+named.map(h=>`${fmt(h.d)} (${W[wd(h.d)]}): ${h.en}`).join("\n"));b.textContent="Copied"}catch{b.textContent="Copy was blocked"}setTimeout(()=>b.textContent="Copy list",2000)};
 pick(sel);
+let moved=false;for(const x of ["wheel","touchstart","pointerdown","keydown"])addEventListener(x,()=>moved=true,{once:true,passive:true});
+const open=()=>{if(!moved)scrollTo(0,document.querySelector(".cur").getBoundingClientRect().top+scrollY-document.querySelector(".chk").offsetHeight-12)};
+history.scrollRestoration="manual";open();addEventListener("load",open);document.fonts?.ready.then(open);
 const hot=window.claude?.hot;hot?.snapshot(()=>({sel}));hot?.ready?.(d=>d?.sel&&pick(d.sel));
 }</script></body></html>
